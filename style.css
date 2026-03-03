@@ -1,4 +1,6 @@
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -102,7 +104,9 @@ canvas {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* ─── Top Bar ─── */
@@ -149,8 +153,15 @@ canvas {
 }
 
 @keyframes slideDown {
-    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
-    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
 }
 
 /* ─── Control Panel ─── */
@@ -169,8 +180,15 @@ canvas {
 }
 
 @keyframes slideUp {
-    from { opacity: 0; transform: translateX(-50%) translateY(30px); }
-    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
 }
 
 .control-row {
@@ -318,8 +336,15 @@ canvas {
 }
 
 @keyframes slideLeft {
-    from { opacity: 0; transform: translateY(-50%) translateX(20px); }
-    to   { opacity: 1; transform: translateY(-50%) translateX(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
 }
 
 .side-panel .ctrl-btn {
@@ -444,11 +469,199 @@ canvas {
 }
 
 /* ─── Background Themes ─── */
-.bg-dark   { background: #0a0a0f !important; }
-.bg-light  { background: #e8e8f0 !important; }
+.bg-dark {
+    background: #0a0a0f !important;
+}
+
+.bg-light {
+    background: #e8e8f0 !important;
+}
+
 .bg-gradient {
     background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
 }
+
 .bg-warm {
     background: linear-gradient(135deg, #1a0a0a, #2d1515, #1a0f0a) !important;
+}
+
+/* ─── Mobile Responsive ─── */
+@media (max-width: 700px) {
+
+    /* Top bar */
+    .top-bar {
+        padding: 6px 14px;
+        gap: 8px;
+        border-radius: 10px;
+        top: 8px;
+    }
+
+    .top-bar .model-name {
+        font-size: 11px;
+    }
+
+    .top-bar .model-info {
+        display: none;
+    }
+
+    .top-bar .divider {
+        display: none;
+    }
+
+    /* FPS counter */
+    .fps-counter {
+        top: 8px;
+        left: 8px;
+        font-size: 9px;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    /* Controls panel — push up from bottom for mobile browser chrome */
+    .controls-panel {
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        width: calc(100% - 16px);
+        gap: 6px;
+    }
+
+    /* Timeline */
+    .timeline-row {
+        min-width: unset;
+        width: 100%;
+        padding: 6px 10px;
+        gap: 6px;
+        border-radius: 10px;
+    }
+
+    .timeline-time {
+        min-width: 45px;
+        font-size: 10px;
+    }
+
+    /* Main control row — allow wrapping */
+    .control-row {
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 10px;
+        padding: 4px;
+        gap: 2px;
+        width: 100%;
+    }
+
+    .control-group {
+        padding: 0 2px;
+        gap: 1px;
+    }
+
+    .control-group::after {
+        display: none;
+    }
+
+    /* Smaller buttons */
+    .ctrl-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    .ctrl-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .ctrl-btn.accent-play {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        margin: -2px 0;
+    }
+
+    /* Speed display */
+    #btn-speed-display {
+        width: 38px !important;
+        font-size: 10px !important;
+    }
+
+    /* Hide tooltips on touch */
+    .ctrl-btn::before {
+        display: none !important;
+    }
+
+    /* Side panel — move to top right, go horizontal */
+    .side-panel {
+        top: 8px;
+        right: 8px;
+        transform: none;
+        flex-direction: row;
+        border-radius: 10px;
+        padding: 4px;
+        gap: 2px;
+        animation: slideDown 0.6s var(--transition-smooth) both;
+        animation-delay: 0.7s;
+    }
+
+    .side-panel .ctrl-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .side-panel .ctrl-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .side-divider {
+        width: 1px;
+        height: auto;
+        margin: 4px 1px;
+    }
+
+    .side-panel .ctrl-btn::before {
+        display: none !important;
+    }
+
+    /* Toast */
+    .toast {
+        top: 50px;
+        font-size: 11px;
+        padding: 7px 14px;
+    }
+}
+
+/* ─── Extra Small Screens (< 400px) ─── */
+@media (max-width: 400px) {
+    .controls-panel {
+        width: calc(100% - 8px);
+        bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .ctrl-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .ctrl-btn svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .ctrl-btn.accent-play {
+        width: 36px;
+        height: 36px;
+    }
+
+    .side-panel .ctrl-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    #btn-speed-display {
+        width: 34px !important;
+        font-size: 9px !important;
+    }
+
+    .timeline-time {
+        min-width: 38px;
+        font-size: 9px;
+    }
 }
