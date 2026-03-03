@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Model Viewer | GLB Controls</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="bg-dark">
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading 3D Model...</div>
+        <div class="loader-progress">
+            <div class="loader-progress-bar" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <!-- Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Bar -->
+    <div class="top-bar" id="top-bar">
+        <span class="model-name">Splatterella</span>
+        <span class="divider"></span>
+        <span class="model-info" id="model-info">Loading...</span>
+    </div>
+
+    <!-- FPS Counter -->
+    <div class="fps-counter" id="fps-counter">-- FPS</div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Bottom Controls Panel -->
+    <div class="controls-panel" id="controls-panel">
+        <!-- Timeline -->
+        <div class="timeline-row" id="timeline-row">
+            <span class="timeline-time" id="time-current">0:00</span>
+            <div class="timeline-bar" id="timeline-bar">
+                <div class="timeline-fill" id="timeline-fill"></div>
+            </div>
+            <span class="timeline-time" id="time-total">0:00</span>
+        </div>
+
+        <!-- Main Controls -->
+        <div class="control-row">
+            <!-- Playback Group -->
+            <div class="control-group">
+                <button class="ctrl-btn" id="btn-stop" data-tooltip="Stop">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                    </svg>
+                </button>
+                <button class="ctrl-btn accent-play" id="btn-play" data-tooltip="Play / Pause">
+                    <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5.14v13.72a1 1 0 001.5.86l11.04-6.86a1 1 0 000-1.72L9.5 4.28a1 1 0 00-1.5.86z" />
+                    </svg>
+                    <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Speed Group -->
+            <div class="control-group">
+                <button class="ctrl-btn" id="btn-speed-down" data-tooltip="Slower">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M19 12H5" />
+                        <path d="M12 5l-7 7 7 7" />
+                    </svg>
+                </button>
+                <button class="ctrl-btn" id="btn-speed-display" data-tooltip="Reset Speed"
+                    style="font-size:12px;font-weight:700;color:var(--accent-2);width:46px;">
+                    1.0x
+                </button>
+                <button class="ctrl-btn" id="btn-speed-up" data-tooltip="Faster">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M5 12h14" />
+                        <path d="M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Camera Group -->
+            <div class="control-group">
+                <button class="ctrl-btn" id="btn-rotate-left" data-tooltip="Rotate Left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M2.5 2v6h6" />
+                        <path d="M2.51 13A10 10 0 1 0 4.93 5.64L2.5 8" />
+                    </svg>
+                </button>
+                <button class="ctrl-btn" id="btn-rotate-right" data-tooltip="Rotate Right">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6" />
+                        <path d="M21.49 13A10 10 0 1 1 19.07 5.64L21.5 8" />
+                    </svg>
+                </button>
+                <button class="ctrl-btn" id="btn-zoom-in" data-tooltip="Zoom In">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M21 21l-4.35-4.35" />
+                        <path d="M11 8v6" />
+                        <path d="M8 11h6" />
+                    </svg>
+                </button>
+                <button class="ctrl-btn" id="btn-zoom-out" data-tooltip="Zoom Out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M21 21l-4.35-4.35" />
+                        <path d="M8 11h6" />
+                    </svg>
+                </button>
+                <button class="ctrl-btn" id="btn-reset-cam" data-tooltip="Reset Camera">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Auto-Rotate -->
+            <div class="control-group">
+                <button class="ctrl-btn" id="btn-auto-rotate" data-tooltip="Auto Rotate">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 11-6.219-8.56" />
+                        <polyline points="21 3 21 9 15 9" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="side-panel">
+        <button class="ctrl-btn" id="btn-wireframe" data-tooltip="Wireframe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+            </svg>
+        </button>
+        <button class="ctrl-btn" id="btn-grid" data-tooltip="Grid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+        </button>
+        <div class="side-divider"></div>
+        <button class="ctrl-btn" id="btn-bg" data-tooltip="Background">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="M4.93 4.93l1.41 1.41" />
+                <path d="M17.66 17.66l1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="M6.34 17.66l-1.41 1.41" />
+                <path d="M19.07 4.93l-1.41 1.41" />
+            </svg>
+        </button>
+        <div class="side-divider"></div>
+        <button class="ctrl-btn" id="btn-screenshot" data-tooltip="Screenshot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                <circle cx="12" cy="13" r="4" />
+            </svg>
+        </button>
+        <button class="ctrl-btn" id="btn-fullscreen" data-tooltip="Fullscreen">
+            <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+            <svg id="icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+        </button>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+
+</html>

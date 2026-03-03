@@ -1,0 +1,454 @@
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-dark: #0a0a0f;
+    --bg-medium: #12121a;
+    --glass-bg: rgba(20, 20, 35, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --accent-1: #6c5ce7;
+    --accent-2: #a855f7;
+    --accent-3: #06b6d4;
+    --text-primary: #f1f1f5;
+    --text-secondary: #8b8b9e;
+    --text-muted: #5a5a6e;
+    --btn-hover: rgba(108, 92, 231, 0.2);
+    --btn-active: rgba(108, 92, 231, 0.35);
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.25s ease;
+    --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+#canvas-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+canvas {
+    display: block;
+}
+
+/* ─── Loading Screen ─── */
+#loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-dark);
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+#loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-spinner {
+    width: 56px;
+    height: 56px;
+    border: 3px solid rgba(108, 92, 231, 0.15);
+    border-top-color: var(--accent-1);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+.loader-text {
+    margin-top: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+}
+
+.loader-progress {
+    margin-top: 12px;
+    width: 200px;
+    height: 3px;
+    background: rgba(108, 92, 231, 0.15);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.loader-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ─── Top Bar ─── */
+.top-bar {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 10px 24px;
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: slideDown 0.6s var(--transition-smooth) both;
+    animation-delay: 0.3s;
+}
+
+.top-bar .model-name {
+    font-size: 13px;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+}
+
+.top-bar .divider {
+    width: 1px;
+    height: 18px;
+    background: var(--glass-border);
+}
+
+.top-bar .model-info {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ─── Control Panel ─── */
+.controls-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    animation: slideUp 0.6s var(--transition-smooth) both;
+    animation-delay: 0.5s;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.control-row {
+    display: flex;
+    gap: 6px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--glass-shadow);
+}
+
+.control-group {
+    display: flex;
+    gap: 2px;
+    padding: 0 4px;
+    position: relative;
+}
+
+.control-group::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--glass-border);
+}
+
+.control-group:last-child::after {
+    display: none;
+}
+
+/* ─── Buttons ─── */
+.ctrl-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    position: relative;
+    flex-shrink: 0;
+}
+
+.ctrl-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: all var(--transition-fast);
+}
+
+.ctrl-btn:hover {
+    background: var(--btn-hover);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+}
+
+.ctrl-btn:active {
+    background: var(--btn-active);
+    transform: translateY(0) scale(0.95);
+}
+
+.ctrl-btn.active {
+    background: rgba(108, 92, 231, 0.25);
+    color: var(--accent-1);
+}
+
+.ctrl-btn.active svg {
+    filter: drop-shadow(0 0 6px rgba(108, 92, 231, 0.4));
+}
+
+.ctrl-btn.accent-play {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    margin: -2px 0;
+    box-shadow: 0 4px 15px rgba(108, 92, 231, 0.35);
+}
+
+.ctrl-btn.accent-play:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 92, 231, 0.5);
+}
+
+.ctrl-btn.accent-play:active {
+    transform: translateY(0) scale(0.95);
+}
+
+/* Tooltip */
+.ctrl-btn::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 5px 10px;
+    background: var(--bg-medium);
+    border: 1px solid var(--glass-border);
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--transition-fast);
+    pointer-events: none;
+    z-index: 200;
+}
+
+.ctrl-btn:hover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ─── Side Panel (Scene Controls) ─── */
+.side-panel {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--glass-shadow);
+    animation: slideLeft 0.6s var(--transition-smooth) both;
+    animation-delay: 0.7s;
+}
+
+@keyframes slideLeft {
+    from { opacity: 0; transform: translateY(-50%) translateX(20px); }
+    to   { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+.side-panel .ctrl-btn {
+    width: 40px;
+    height: 40px;
+}
+
+.side-panel .ctrl-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.side-panel .ctrl-btn::before {
+    bottom: auto;
+    top: 50%;
+    right: calc(100% + 8px);
+    left: auto;
+    transform: translateY(-50%) translateX(4px);
+}
+
+.side-panel .ctrl-btn:hover::before {
+    transform: translateY(-50%) translateX(0);
+}
+
+.side-divider {
+    height: 1px;
+    background: var(--glass-border);
+    margin: 2px 4px;
+}
+
+/* ─── Animation Timeline ─── */
+.timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 8px 16px;
+    box-shadow: var(--glass-shadow);
+    min-width: 320px;
+}
+
+.timeline-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.timeline-bar:hover {
+    height: 6px;
+}
+
+.timeline-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    border-radius: 4px;
+    transition: width 0.05s linear;
+}
+
+.timeline-time {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    min-width: 70px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ─── FPS Counter ─── */
+.fps-counter {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--success);
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-variant-numeric: tabular-nums;
+    animation: slideDown 0.6s var(--transition-smooth) both;
+    animation-delay: 0.9s;
+}
+
+/* ─── Notification Toast ─── */
+.toast {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 500;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    box-shadow: var(--glass-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ─── Background Themes ─── */
+.bg-dark   { background: #0a0a0f !important; }
+.bg-light  { background: #e8e8f0 !important; }
+.bg-gradient {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
+}
+.bg-warm {
+    background: linear-gradient(135deg, #1a0a0a, #2d1515, #1a0f0a) !important;
+}
